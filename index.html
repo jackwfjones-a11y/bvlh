@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dead Hour — Real Deals During Slow Hours</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+    --ink: #0e0e0c;
+    --ink-soft: #3a3a36;
+    --ink-muted: #7a7a72;
+    --cream: #f7f5f0;
+    --cream-dark: #ede9e0;
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem 2rem;
+    background: rgba(247,245,240,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.5px; color: var(--ink); text-decoration: none; }
+  .nav-logo span { color: var(--green); }
+  .nav-cta {
+    background: var(--ink); color: var(--cream); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: 100px;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--green-dark); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 2rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green-light); color: var(--green-dark);
+    font-size: 12px; font-weight: 500; letter-spacing: 0.06em;
+    padding: 6px 14px; border-radius: 100px;
+    margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); position: relative; }
+  .pulse::after {
+    content: ''; position: absolute; inset: -3px; border-radius: 50%;
+    border: 1.5px solid var(--green); animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0; } }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    color: var(--ink);
+    max-width: 800px;
+    opacity: 0; animation: fadeUp 0.7s 0.2s forwards;
+  }
+  .hero h1 em { font-style: normal; color: var(--green); }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--ink-soft);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-top: 1.75rem;
+    font-weight: 300;
+    opacity: 0; animation: fadeUp 0.7s 0.35s forwards;
+  }
+
+  .hero-actions {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin-top: 2.5rem;
+    opacity: 0; animation: fadeUp 0.7s 0.5s forwards;
+  }
+  .btn-primary {
+    background: var(--green); color: #fff;
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+    padding: 15px 32px; border-radius: 100px; border: none; cursor: pointer;
+    text-decoration: none; transition: background 0.2s, transform 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 400;
+    padding: 15px 28px; border-radius: 100px;
+    border: 1.5px solid rgba(0,0,0,0.15); cursor: pointer;
+    text-decoration: none; transition: border-color 0.2s;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--ink); }
+
+  .hero-social {
+    margin-top: 3rem;
+    font-size: 13px; color: var(--ink-muted);
+    opacity: 0; animation: fadeUp 0.7s 0.65s forwards;
+  }
+  .hero-social strong { color: var(--ink); }
+
+  /* TICKER */
+  .ticker-wrap {
+    background: var(--ink); color: var(--cream);
+    padding: 14px 0; overflow: hidden;
+    margin: 0;
+  }
+  .ticker {
+    display: flex; gap: 3rem;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap; width: max-content;
+  }
+  .ticker-item {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600;
+    letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px;
+  }
+  .ticker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* HOW IT WORKS */
+  .section { padding: 6rem 2rem; max-width: 1100px; margin: 0 auto; }
+
+  .section-tag {
+    font-size: 11px; font-weight: 500; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--green);
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700; letter-spacing: -1px; color: var(--ink);
+    line-height: 1.1; max-width: 600px;
+  }
+
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5px; margin-top: 4rem;
+    background: rgba(0,0,0,0.08); border-radius: 20px; overflow: hidden;
+  }
+  .step {
+    background: var(--cream); padding: 2.5rem;
+    transition: background 0.2s;
+  }
+  .step:hover { background: var(--white); }
+  .step-num {
+    font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.1em; color: var(--green); margin-bottom: 1.25rem;
+  }
+  .step h3 {
+    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+    color: var(--ink); margin-bottom: 0.75rem; letter-spacing: -0.3px;
+  }
+  .step p { font-size: 14px; color: var(--ink-soft); line-height: 1.7; font-weight: 300; }
+
+  /* DEAL PREVIEW */
+  .deals-section { background: var(--ink); padding: 6rem 2rem; }
+  .deals-inner { max-width: 1100px; margin: 0 auto; }
+  .deals-section .section-tag { color: var(--green); }
+  .deals-section .section-title { color: var(--cream); }
+
+  .deals-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; margin-top: 3rem;
+  }
+  .deal-card {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 1.5rem;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .deal-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+  .deal-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+  .deal-biz { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 600; color: #fff; }
+  .deal-type { font-size: 12px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .deal-pct {
+    background: var(--green); color: #fff;
+    font-size: 13px; font-weight: 500;
+    padding: 5px 12px; border-radius: 100px; flex-shrink: 0;
+  }
+  .deal-meta { display: flex; gap: 12px; align-items: center; }
+  .deal-time { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .deal-tag-pill {
+    font-size: 11px; background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.5); padding: 3px 9px; border-radius: 4px;
+  }
+  .urgency { height: 2px; background: rgba(255,255,255,0.08); border-radius: 1px; margin-top: 1rem; }
+  .urgency-fill { height: 100%; background: var(--green); border-radius: 1px; }
+
+  /* FOR BUSINESSES */
+  .biz-section { background: var(--cream-dark); }
+  .biz-inner { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+  @media (max-width: 700px) { .biz-inner { grid-template-columns: 1fr; gap: 3rem; } }
+  .biz-pricing {
+    background: var(--white); border-radius: 24px; padding: 2.5rem;
+    border: 1.5px solid rgba(0,0,0,0.08);
+  }
+  .pricing-label { font-size: 12px; font-weight: 500; color: var(--ink-muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem; }
+  .pricing-price {
+    font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800;
+    letter-spacing: -2px; color: var(--ink); line-height: 1;
+  }
+  .pricing-price span { font-size: 1rem; font-weight: 400; color: var(--ink-muted); letter-spacing: 0; }
+  .pricing-desc { font-size: 14px; color: var(--ink-soft); margin-top: 0.75rem; font-weight: 300; }
+  .pricing-features { list-style: none; margin-top: 1.75rem; display: flex; flex-direction: column; gap: 10px; }
+  .pricing-features li { font-size: 14px; color: var(--ink-soft); display: flex; align-items: center; gap: 10px; }
+  .check { width: 18px; height: 18px; border-radius: 50%; background: var(--green-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .check::after { content: '✓'; font-size: 10px; color: var(--green-dark); font-weight: 700; }
+  .pricing-cta {
+    display: block; width: 100%; margin-top: 2rem; padding: 14px;
+    background: var(--ink); color: var(--cream); text-align: center;
+    border-radius: 100px; font-size: 14px; font-weight: 500;
+    text-decoration: none; transition: background 0.2s;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; border: none;
+  }
+  .pricing-cta:hover { background: var(--green-dark); }
+
+  /* WAITLIST */
+  .waitlist-section { padding: 8rem 2rem; max-width: 700px; margin: 0 auto; text-align: center; }
+  .waitlist-section .section-title { max-width: 100%; }
+  .waitlist-form { display: flex; gap: 10px; margin-top: 2.5rem; flex-wrap: wrap; justify-content: center; }
+  .waitlist-input {
+    flex: 1; min-width: 220px; padding: 15px 20px;
+    border: 1.5px solid rgba(0,0,0,0.15); border-radius: 100px;
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    background: var(--white); color: var(--ink); outline: none;
+    transition: border-color 0.2s;
+  }
+  .waitlist-input:focus { border-color: var(--green); }
+  .waitlist-input::placeholder { color: var(--ink-muted); }
+  #waitlist-success {
+    display: none; background: var(--green-light); color: var(--green-dark);
+    padding: 16px 24px; border-radius: 16px; margin-top: 1.5rem;
+    font-size: 14px; font-weight: 500;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding: 2rem; text-align: center;
+    font-size: 12px; color: var(--ink-muted);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    nav { padding: 1rem 1.25rem; }
+    .hero { padding: 7rem 1.25rem 3rem; }
+    .section { padding: 4rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">Dead<span>Hour</span></a>
+  <a class="nav-cta" href="#waitlist">Get early access</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow"><span class="pulse"></span> Now live in beta</div>
+  <h1>Great deals.<br/>During <em>dead hours.</em></h1>
+  <p class="hero-sub">Local restaurants, gyms, cafés and barbershops post real discounts during their slowest hours. You show up, save big, they fill empty seats. Everyone wins.</p>
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">Join the waitlist</a>
+    <a href="#how-it-works" class="btn-secondary">See how it works</a>
+  </div>
+  <p class="hero-social">Join <strong>340+ people</strong> already signed up in your city.</p>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <div class="ticker-item"><span class="ticker-dot"></span>40% off at Nonna's Kitchen — ends in 38 min</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>Free drop-in at Elevate CrossFit — 6 spots left</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>Buy 1 get 1 at Roast & Ritual — today only</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>35% off at Glow Studio — last slot 3pm</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>50% off lunch at Kin Thai — dine-in only</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>30% off at Iron & Oak Barbers — walk-ins OK</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>40% off at Nonna's Kitchen — ends in 38 min</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>Free drop-in at Elevate CrossFit — 6 spots left</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>Buy 1 get 1 at Roast & Ritual — today only</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>35% off at Glow Studio — last slot 3pm</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>50% off lunch at Kin Thai — dine-in only</div>
+    <div class="ticker-item"><span class="ticker-dot"></span>30% off at Iron & Oak Barbers — walk-ins OK</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div id="how-it-works">
+<section class="section">
+  <p class="section-tag">How it works</p>
+  <h2 class="section-title">Deals that expire in hours, not weeks.</h2>
+  <div class="steps">
+    <div class="step">
+      <p class="step-num">01 — BUSINESSES</p>
+      <h3>Post your slow hours</h3>
+      <p>Restaurants, gyms, salons post their deadest time slots with a real discount — takes 2 minutes.</p>
+    </div>
+    <div class="step">
+      <p class="step-num">02 — YOU</p>
+      <h3>Browse live deals nearby</h3>
+      <p>Open the app, see what's discounted right now within walking distance. Filter by food, fitness, beauty.</p>
+    </div>
+    <div class="step">
+      <p class="step-num">03 — CLAIM IT</p>
+      <h3>Show up & save</h3>
+      <p>Tap to claim your spot. Show your phone at the door. No vouchers, no printing, no nonsense.</p>
+    </div>
+    <div class="step">
+      <p class="step-num">04 — WIN-WIN</p>
+      <h3>Everyone's happy</h3>
+      <p>You get 25–50% off. They fill seats that would've sat empty. The neighbourhood gets a little more alive.</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- DEAL PREVIEW -->
+<div class="deals-section">
+  <div class="deals-inner">
+    <p class="section-tag">Live right now</p>
+    <h2 class="section-title" style="color: #f7f5f0;">What deals look like</h2>
+    <div class="deals-grid">
+      <div class="deal-card">
+        <div class="deal-card-top">
+          <div><div class="deal-biz">Nonna's Kitchen</div><div class="deal-type">Italian Restaurant</div></div>
+          <div class="deal-pct">40% off</div>
+        </div>
+        <div class="deal-meta">
+          <span class="deal-time">0.2 mi away</span>
+          <span class="deal-tag-pill">2 spots left</span>
+        </div>
+        <div class="urgency"><div class="urgency-fill" style="width:85%"></div></div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-card-top">
+          <div><div class="deal-biz">Elevate CrossFit</div><div class="deal-type">Gym / CrossFit</div></div>
+          <div class="deal-pct">Free drop-in</div>
+        </div>
+        <div class="deal-meta">
+          <span class="deal-time">0.5 mi away</span>
+          <span class="deal-tag-pill">6 seats open</span>
+        </div>
+        <div class="urgency"><div class="urgency-fill" style="width:90%"></div></div>
+      </div>
+      <div class="deal-card">
+        <div class="deal-card-top">
+          <div><div class="deal-biz">Glow Studio</div><div class="deal-type">Nail & Skin Care</div></div>
+          <div class="deal-pct">35% off</div>
+        </div>
+        <div class="deal-meta">
+          <span class="deal-time">0.6 mi away</span>
+          <span class="deal-tag-pill">Last slot 3pm</span>
+        </div>
+        <div class="urgency"><div class="urgency-fill" style="width:40%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOR BUSINESSES -->
+<div class="biz-section">
+  <div class="biz-inner">
+    <div>
+      <p class="section-tag">For business owners</p>
+      <h2 class="section-title">Empty tables cost you money every day.</h2>
+      <p style="color: var(--ink-soft); font-size: 15px; line-height: 1.8; margin-top: 1.25rem; font-weight: 300;">
+        That Tuesday 2pm slump, the quiet Monday mornings — every empty seat is revenue you'll never get back. Dead Hour turns your slowest hours into a steady stream of paying customers. No commissions. No complicated setup.
+      </p>
+      <p style="margin-top: 1rem; font-size: 14px; color: var(--ink-muted);">First 10 businesses in your city list free for 3 months.</p>
+    </div>
+    <div class="biz-pricing">
+      <p class="pricing-label">Monthly listing</p>
+      <p class="pricing-price">$79<span>/mo</span></p>
+      <p class="pricing-desc">Flat fee. No commissions. No surprises.</p>
+      <ul class="pricing-features">
+        <li><span class="check"></span>Unlimited deal slots per month</li>
+        <li><span class="check"></span>Real-time customer claims dashboard</li>
+        <li><span class="check"></span>Featured placement during your slow hours</li>
+        <li><span class="check"></span>Analytics on views, claims & foot traffic</li>
+        <li><span class="check"></span>Cancel anytime</li>
+      </ul>
+      <a href="#waitlist" class="pricing-cta">List my business</a>
+    </div>
+  </div>
+</div>
+
+<!-- WAITLIST -->
+<div id="waitlist">
+<section class="waitlist-section">
+  <p class="section-tag">Join the waitlist</p>
+  <h2 class="section-title">Be first when we launch in your city.</h2>
+  <p style="color: var(--ink-soft); margin-top: 1rem; font-size: 15px; font-weight: 300;">Drop your email. We'll tell you the moment deals go live near you.</p>
+  <div class="waitlist-form">
+    <input class="waitlist-input" type="email" id="email-input" placeholder="your@email.com" />
+    <button class="btn-primary" onclick="submitWaitlist()">Count me in</button>
+  </div>
+  <div id="waitlist-success">You're on the list! We'll be in touch soon.</div>
+  <p style="margin-top: 1.5rem; font-size: 12px; color: var(--ink-muted);">No spam. Unsubscribe anytime. We hate spam as much as you do.</p>
+</section>
+</div>
+
+<footer>
+  <p>© 2026 Dead Hour. Built for people who eat lunch at 2pm.</p>
+</footer>
+
+<script>
+function submitWaitlist() {
+  const email = document.getElementById('email-input').value;
+  if (!email || !email.includes('@')) {
+    document.getElementById('email-input').style.borderColor = '#E24B4A';
+    return;
+  }
+  document.getElementById('email-input').style.borderColor = '#1D9E75';
+  document.getElementById('waitlist-success').style.display = 'block';
+  document.getElementById('email-input').value = '';
+  document.getElementById('email-input').disabled = true;
+  document.querySelector('.waitlist-form button').disabled = true;
+  document.querySelector('.waitlist-form button').textContent = 'You\'re in!';
+}
+
+document.getElementById('email-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') submitWaitlist();
+});
+</script>
+</body>
+</html>
